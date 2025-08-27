@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pinoy Sports Games</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #FF6B35, #F7931E, #FFD23F);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+        }
+
+        h1 {
+            color: #2C5F2D;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .menu {
+            display: block;
+        }
+
+        .game-screen {
+            display: none;
+        }
+
+        .game-btn {
+            background: linear-gradient(45deg, #FF6B35, #F7931E);
+            border: none;
+            color: white;
+            padding: 15px 30px;
+            margin: 10px;
+            border-radius: 25px;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 107, 53, 0.3);
+        }
+
+        .game-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 107, 53, 0.4);
+        }
+
+        .back-btn {
+            background: linear-gradient(45deg, #2C5F2D, #4A7C59);
+            margin-top: 20px;
+        }
+
+        .game-canvas {
+            border: 3px solid #2C5F2D;
+            border-radius: 10px;
+            background: #87CEEB;
+            margin: 20px auto;
+            display: block;
+        }
+
+        .score {
+            font-size: 1.5em;
+            color: #2C5F2D;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+
+        .instructions {
+            background: rgba(44, 95, 45, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            border-left: 4px solid #2C5F2D;
+        }
+
+        .game-over {
+            background: rgba(255, 107, 53, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            border: 2px solid #FF6B35;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        .bounce {
+            animation: bounce 1s;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- Main Menu -->
+        <div id="menu" class="menu">
+            <h1>🇵🇭 Pinoy Sports Games</h1>
+            <p class="subtitle">Experience traditional Filipino sports in your browser!</p>
+            
+            <button class="game-btn" onclick="startGame('sipa')">
+                🦵 Sipa Challenge
+            </button>
+            <button class="game-btn" onclick="startGame('basketball')">
+                🏀 Basketball Shootout
+            </button>
+            <button class="game-btn" onclick="startGame('tumbang')">
+                🥫 Tumbang Preso
+            </button>
+        </div>
+
+        <!-- Sipa Game -->
+        <div id="sipa-game" class="game-screen">
+            <h2>🦵 Sipa Challenge</h2>
+            <div class="instructions">
+                Click to kick the sipa (rattan ball) and keep it in the air! Don't let it fall!
+            </div>
+            <canvas id="sipa-canvas" class="game-canvas" width="500" height="400"></canvas>
+            <div class="score">Kicks: <span id="sipa-score">0</span></div>
+            <div class="score">High Score: <span id="sipa-high">0</span></div>
+            <button class="game-btn" onclick="resetSipa()">New Game</button>
+            <button class="game-btn back-btn" onclick="showMenu()">Back to Menu</button>
+        </div>
+
+        <!-- Basketball Game -->
+        <div id="basketball-game" class="game-screen">
+            <h2>🏀 Basketball Shootout</h2>
+            <div class="instructions">
+                Click and drag to aim, release to shoot! Score as many baskets as you can!
+            </div>
+            <canvas id="basketball-canvas" class="game-canvas" width="500" height="400"></canvas>
+            <div class="score">Score: <span id="basketball-score">0</span> / <span id="basketball-shots">0</span> shots</div>
+            <div class="score">High Score: <span id="basketball-high">0</span></div>
+            <button class="game-btn" onclick="resetBasketball()">New Game</button>
+            <button class="game-btn back-btn" onclick="showMenu()">Back to Menu</button>
+        </div>
+
+        <!-- Tumbang Preso Game -->
+        <div id="tumbang-game" class="game-screen">
+            <h2>🥫 Tumbang Preso</h2>
+            <div class="instructions">
+                Aim your tsinelas (slipper) to knock down the cans! Click to throw!
+            </div>
+            <canvas id="tumbang-canvas" class="game-canvas" width="500" height="400"></canvas>
+            <div class="score">Cans Hit: <span id="tumbang-score">0</span></div>
+            <div class="score">High Score: <span id="tumbang-high">0</span></div>
+            <button class="game-btn" onclick="resetTumbang()">New Round</button>
+            <button class="game-btn back-btn" onclick="showMenu()">Back to Menu</button>
+        </div>
+    </div>
+
+    <script>
+        // Game state
+        let currentGame = null;
+        let gameStates = {
+            sipa: { score: 0, high: 0, ball: null, gameOver: false },
+            basketball: { score: 0, shots: 0, high: 0, ball: null, shooting: false },
+            tumbang: { score: 0, high: 0, cans: [], slipper: null }
+        };
+
+        // Load high scores
+        function loadHighScores() {
+            gameStates.sipa.high = parseInt(localStorage.getItem('sipa-high') || '0');
+            gameStates.basketball.high = parseInt(localStorage.getItem('basketball-high') || '0');
+            gameStates.tumbang.high = parseInt(localStorage.getItem('tumbang-high') || '0');
+        }
+
+        // Save high scores
+        function saveHighScore(game, score) {
+            const key = game + '-high';
+            const current = parseInt(localStorage.getItem(key) || '0');
+            if (score > current) {
+                localStorage.setItem(key, score.toString());
+                gameStates[game].high = score;
+                return true;
+            }
+            return false;
+        }
+
+        // Navigation
+        function showMenu() {
+            document.querySelectorAll('.game-screen').forEach(screen => {
+                screen.style.display = 'none';
+            });
+            document.getElementById('menu').style.display = 'block';
+            currentGame = null;
+        }
+
+        function startGame(game) {
+            document.getElementById('menu').style.display = 'none';
+            document.querySelectorAll('.game-screen').forEach(screen => {
+                screen.style.display = 'none';
+            });
+            document.getElementById(game + '-game').style.display = 'block';
+            currentGame = game;
+            
+            switch(game) {
+                case 'sipa': initSipa(); break;
+                case 'basketball': initBasketball(); break;
+                case 'tumbang': initTumbang(); break;
+            }
+        }
+
+        // SIPA GAME
+        function initSipa() {
+            const canvas = document.getElementById('sipa-canvas');
+            const ctx = canvas.getContext('2d');
+            
+            gameStates.sipa.ball = {
+                x: canvas.width / 2,
+                y: canvas.height - 100,
+                vx: 0,
+                vy: -8,
+                radius: 15,
+                gravity: 0.3
+            };
+            
+            gameStates.sipa.gameOver = false;
+            gameStates.sipa.score = 0;
+            updateSipaScore();
+            
+            canvas.onclick = kickSipa;
+            animateSipa();
+        }
+
+        function kickSipa() {
+            if (gameStates.sipa.gameOver) return;
+            
+            const ball = gameStates.sipa.ball;
+            if (ball.y > 200) { // Only kick if ball is low enough
+                ball.vy = -12;
+                ball.vx = (Math.random() - 0.5) * 6;
+                gameStates.sipa.score++;
+                updateSipaScore();
+            }
+        }
+
+        function animateSipa() {
+            if (currentGame !== 'sipa') return;
+            
+            const canvas = document.getElementById('sipa-canvas');
+            const ctx = canvas.getContext('2d');
+            const ball = gameStates.sipa.ball;
+            
+            // Update ball physics
+            ball.x += ball.vx;
+            ball.y += ball.vy;
+            ball.vy += ball.gravity;
+            
+            // Bounce off walls
+            if (ball.x < ball.radius || ball.x > canvas.width - ball.radius) {
+                ball.vx *= -0.8;
+                ball.x = Math.max(ball.radius, Math.min(canvas.width - ball.radius, ball.x));
+            }
+            
+            // Check if ball hits ground
+            if (ball.y > canvas.height - ball.radius) {
+                gameStates.sipa.gameOver = true;
+                saveHighScore('sipa', gameStates.sipa.score);
+                updateSipaScore();
+                alert(`Game Over! You kicked the sipa ${gameStates.sipa.score} times!`);
+                return;
+            }
+            
+            // Draw
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw ground
+            ctx.fillStyle = '#8B4513';
+            ctx.fillRect(0, canvas.height - 20, canvas.width, 20);
+            
+            // Draw sipa (rattan ball)
+            ctx.beginPath();
+            ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+            ctx.fillStyle = '#D2691E';
+            ctx.fill();
+            ctx.strokeStyle = '#8B4513';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            
+            // Draw feathers on sipa
+            for (let i = 0; i < 6; i++) {
+                const angle = (i / 6) * Math.PI * 2;
+                const x = ball.x + Math.cos(angle) * ball.radius;
+                const y = ball.y + Math.sin(angle) * ball.radius;
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(x + Math.cos(angle) * 10, y + Math.sin(angle) * 10);
+                ctx.strokeStyle = '#FF69B4';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+            
+            requestAnimationFrame(animateSipa);
+        }
+
+        function updateSipaScore() {
+            document.getElementById('sipa-score').textContent = gameStates.sipa.score;
+            document.getElementById('sipa-high').textContent = gameStates.sipa.high;
+        }
+
+        function resetSipa() {
+            initSipa();
+        }
+
+        // BASKETBALL GAME
+        function initBasketball() {
+            const canvas = document.getElementById('basketball-canvas');
+            const ctx = canvas.getContext('2d');
+            
+            gameStates.basketball.score = 0;
+            gameStates.basketball.shots = 0;
+            gameStates.basketball.shooting = false;
+            gameStates.basketball.ball = {
+                x: 50,
+                y: canvas.height - 50,
+                vx: 0,
+                vy: 0,
+                radius: 12,
+                gravity: 0.4
+            };
+            
+            updateBasketballScore();
+            
+            let mouseDown = false;
+            let startX, startY;
+            
+            canvas.onmousedown = (e) => {
+                if (gameStates.basketball.shooting) return;
+                mouseDown = true;
+                const rect = canvas.getBoundingClientRect();
+                startX = e.clientX - rect.left;
+                startY = e.clientY - rect.top;
+            };
+            
+            canvas.onmouseup = (e) => {
+                if (!mouseDown || gameStates.basketball.shooting) return;
+                const rect = canvas.getBoundingClientRect();
+                const endX = e.clientX - rect.left;
+                const endY = e.clientY - rect.top;
+                
+                const power = Math.min(20, Math.sqrt((endX - startX) ** 2 + (endY - startY) ** 2) / 10);
+                const angle = Math.atan2(startY - endY, endX - startX);
+                
+                gameStates.basketball.ball.vx = Math.cos(angle) * power;
+                gameStates.basketball.ball.vy = Math.sin(angle) * power;
+                gameStates.basketball.shooting = true;
+                gameStates.basketball.shots++;
+                mouseDown = false;
+                updateBasketballScore();
+            };
+            
+            animateBasketball();
+        }
+
+        function animateBasketball() {
+            if (currentGame !== 'basketball') return;
+            
+            const canvas = document.getElementById('basketball-canvas');
+            const ctx = canvas.getContext('2d');
+            const ball = gameStates.basketball.ball;
+            
+            if (gameStates.basketball.shooting) {
+                ball.x += ball.vx;
+                ball.y += ball.vy;
+                ball.vy += ball.gravity;
+                
+                // Check if ball went off screen or hit ground
+                if (ball.x < 0 || ball.x > canvas.width || ball.y > canvas.height) {
+                    // Check if it scored (basket is at 400, 80)
+                    if (ball.x > 380 && ball.x < 420 && ball.y > 60 && ball.y < 100) {
+                        gameStates.basketball.score++;
+                        saveHighScore('basketball', gameStates.basketball.score);
+                        updateBasketballScore();
+                    }
+                    
+                    // Reset ball
+                    ball.x = 50;
+                    ball.y = canvas.height - 50;
+                    ball.vx = 0;
+                    ball.vy = 0;
+                    gameStates.basketball.shooting = false;
+                }
+            }
+            
+            // Draw
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw court
+            ctx.fillStyle = '#DEB887';
+            ctx.fillRect(0, canvas.height - 30, canvas.width, 30);
+            
+            // Draw basketball hoop
+            ctx.strokeStyle = '#FF6600';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.arc(400, 80, 30, 0, Math.PI);
+            ctx.stroke();
+            
+            // Draw backboard
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(420, 50, 10, 60);
+            
+            // Draw basketball
+            ctx.beginPath();
+            ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+            ctx.fillStyle = '#FF8C00';
+            ctx.fill();
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // Draw ball lines
+            ctx.beginPath();
+            ctx.moveTo(ball.x - ball.radius, ball.y);
+            ctx.lineTo(ball.x + ball.radius, ball.y);
+            ctx.moveTo(ball.x, ball.y - ball.radius);
+            ctx.lineTo(ball.x, ball.y + ball.radius);
+            ctx.stroke();
+            
+            requestAnimationFrame(animateBasketball);
+        }
+
+        function updateBasketballScore() {
+            document.getElementById('basketball-score').textContent = gameStates.basketball.score;
+            document.getElementById('basketball-shots').textContent = gameStates.basketball.shots;
+            document.getElementById('basketball-high').textContent = gameStates.basketball.high;
+        }
+
+        function resetBasketball() {
+            initBasketball();
+        }
+
+        // TUMBANG PRESO GAME
+        function initTumbang() {
+            const canvas = document.getElementById('tumbang-canvas');
+            
+            gameStates.tumbang.score = 0;
+            gameStates.tumbang.cans = [];
+            
+            // Create cans
+            for (let i = 0; i < 5; i++) {
+                gameStates.tumbang.cans.push({
+                    x: 100 + i * 80,
+                    y: canvas.height - 80,
+                    width: 40,
+                    height: 60,
+                    hit: false
+                });
+            }
+            
+            gameStates.tumbang.slipper = null;
+            updateTumbangScore();
+            
+            canvas.onclick = throwSlipper;
+            animateTumbang();
+        }
+
+        function throwSlipper(e) {
+            if (gameStates.tumbang.slipper) return;
+            
+            const canvas = document.getElementById('tumbang-canvas');
+            const rect = canvas.getBoundingClientRect();
+            const targetX = e.clientX - rect.left;
+            const targetY = e.clientY - rect.top;
+            
+            gameStates.tumbang.slipper = {
+                x: 50,
+                y: canvas.height - 50,
+                targetX: targetX,
+                targetY: targetY,
+                progress: 0,
+                speed: 0.05
+            };
+        }
+
+        function animateTumbang() {
+            if (currentGame !== 'tumbang') return;
+            
+            const canvas = document.getElementById('tumbang-canvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Update slipper
+            if (gameStates.tumbang.slipper) {
+                const slipper = gameStates.tumbang.slipper;
+                slipper.progress += slipper.speed;
+                
+                if (slipper.progress >= 1) {
+                    // Check collision with cans
+                    gameStates.tumbang.cans.forEach(can => {
+                        if (!can.hit && 
+                            slipper.targetX > can.x && slipper.targetX < can.x + can.width &&
+                            slipper.targetY > can.y && slipper.targetY < can.y + can.height) {
+                            can.hit = true;
+                            gameStates.tumbang.score++;
+                            saveHighScore('tumbang', gameStates.tumbang.score);
+                            updateTumbangScore();
+                        }
+                    });
+                    
+                    gameStates.tumbang.slipper = null;
+                    
+                    // Check if all cans are hit
+                    if (gameStates.tumbang.cans.every(can => can.hit)) {
+                        setTimeout(() => {
+                            alert(`Excellent! You hit all cans! Score: ${gameStates.tumbang.score}`);
+                            initTumbang();
+                        }, 500);
+                    }
+                }
+            }
+            
+            // Draw
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw ground
+            ctx.fillStyle = '#8FBC8F';
+            ctx.fillRect(0, canvas.height - 20, canvas.width, 20);
+            
+            // Draw cans
+            gameStates.tumbang.cans.forEach(can => {
+                if (!can.hit) {
+                    ctx.fillStyle = '#C0C0C0';
+                    ctx.fillRect(can.x, can.y, can.width, can.height);
+                    ctx.strokeStyle = '#808080';
+                    ctx.strokeRect(can.x, can.y, can.width, can.height);
+                    
+                    // Can label
+                    ctx.fillStyle = '#FF0000';
+                    ctx.font = '12px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('CAN', can.x + can.width/2, can.y + can.height/2);
+                }
+            });
+            
+            // Draw slipper trajectory
+            if (gameStates.tumbang.slipper) {
+                const slipper = gameStates.tumbang.slipper;
+                const currentX = slipper.x + (slipper.targetX - slipper.x) * slipper.progress;
+                const currentY = slipper.y + (slipper.targetY - slipper.y) * slipper.progress;
+                
+                // Draw slipper
+                ctx.fillStyle = '#8B4513';
+                ctx.beginPath();
+                ctx.ellipse(currentX, currentY, 15, 8, slipper.progress * Math.PI * 4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            // Draw aim line from starting position
+            ctx.strokeStyle = 'rgba(255, 0, 0, 0.5)';
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(50, canvas.height - 50);
+            ctx.lineTo(250, canvas.height - 150);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            
+            requestAnimationFrame(animateTumbang);
+        }
+
+        function updateTumbangScore() {
+            document.getElementById('tumbang-score').textContent = gameStates.tumbang.score;
+            document.getElementById('tumbang-high').textContent = gameStates.tumbang.high;
+        }
+
+        function resetTumbang() {
+            initTumbang();
+        }
+
+        // Initialize
+        loadHighScores();
+        Object.keys(gameStates).forEach(game => {
+            document.getElementById(game + '-high').textContent = gameStates[game].high;
+        });
+    </script>
+</body>
+</html>
